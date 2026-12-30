@@ -1,0 +1,78 @@
+repo_id,repo_name,category,status,is_archived,last_commit_date,notes
+33884891,apache/airflow,orchestration,active,false,,
+139199684,PrefectHQ/prefect,orchestration,active,false,,
+131619646,dagster-io/dagster,orchestration,active,false,,
+204164353,kestra-io/kestra,orchestration,active,false,,
+100982449,argoproj/argo-workflows,orchestration,active,false,,
+216628419,flyteorg/flyte,orchestration,active,false,,
+493014338,mage-ai/mage-ai,orchestration,active,false,,
+5888353,spotify/luigi,orchestration,active,false,,
+53548867,dbt-labs/dbt,transformation_quality,active,false,,Formerly dbt-labs/dbt-core
+540527604,SQLMesh/sqlmesh,transformation_quality,active,false,,
+103071520,fivetran/great_expectations,transformation_quality,active,false,,Formerly great-expectations/great_expectations
+321458274,sodadata/soda-core,transformation_quality,active,false,,
+155790228,sqlfluff/sqlfluff,transformation_quality,active,false,,
+347277349,tobymao/sqlglot,transformation_quality,active,false,,
+283046497,airbytehq/airbyte,ingestion,active,false,,
+378997214,meltano/meltano,ingestion,active,false,,
+452221115,dlt-hub/dlt,ingestion,active,false,,
+50205233,debezium/debezium,ingestion,active,false,,
+99412308,apache/seatunnel,ingestion,active,false,,
+17165658,apache/spark,query_processing,active,false,,
+20587599,apache/flink,query_processing,active,false,,
+166515022,trinodb/trino,query_processing,active,false,,
+138754790,duckdb/duckdb,query_processing,active,false,,
+60246359,ClickHouse/ClickHouse,query_processing,active,false,,
+6358188,apache/druid,query_processing,active,false,,
+19961085,apache/pinot,query_processing,active,false,,
+402945349,StarRocks/starrocks,query_processing,active,false,,
+358917318,apache/datafusion,query_processing,active,false,,
+263727855,pola-rs/polars,query_processing,active,false,,
+28782747,dask/dask,query_processing,active,false,,
+71932349,ray-project/ray,query_processing,active,false,,
+2211243,apache/kafka,streaming,active,false,,
+62117812,apache/pulsar,streaming,active,false,,
+50904245,apache/beam,streaming,active,false,,
+158256479,apache/iceberg,table_format,active,false,,
+182849188,delta-io/delta,table_format,active,false,,
+76474200,apache/hudi,table_format,active,false,,
+39464018,apache/superset,bi_catalog,active,false,,
+30203935,metabase/metabase,bi_catalog,active,false,,
+13926404,getredash/redash,bi_catalog,active,false,,
+204086862,streamlit/streamlit,bi_catalog,active,false,,
+46398090,datahub-project/datahub,bi_catalog,active,false,,
+391740664,open-metadata/OpenMetadata,bi_catalog,active,false,,
+208728772,milvus-io/milvus,vector_search,active,false,,
+268163609,qdrant/qdrant,vector_search,active,false,,
+55072677,weaviate/weaviate,vector_search,active,false,,
+546206616,chroma-core/chroma,vector_search,active,false,,
+359952601,pgvector/pgvector,vector_search,active,false,,
+607441698,lancedb/lancedb,vector_search,active,false,,
+552661142,langchain-ai/langchain,llm,active,false,,
+560704231,run-llama/llama_index,llm,active,false,,
+221654678,deepset-ai/haystack,llm,active,false,,
+587050620,stanfordnlp/dspy,llm,active,false,,
+710601088,crewAIInc/crewAI,llm,active,false,,
+599547518,vllm-project/vllm,llm,active,false,,
+658928958,ollama/ollama,llm,active,false,,
+671269505,BerriAI/litellm,llm,active,false,,
+642497346,langfuse/langfuse,llm,active,false,,
+136202695,mlflow/mlflow,mlops,active,false,,
+161133770,feast-dev/feast,mlops,active,false,,
+83878269,treeverse/dvc,mlops,active,false,,
+178976529,bentoml/BentoML,mlops,active,false,,
+133100880,kubeflow/pipelines,mlops,active,false,,
+43158694,apache/incubator-heron,streaming,stopped,true,2023-03-01,Final commit message is 'retired'
+265911693,orchest/orchest,orchestration,stopped,true,2023-06-06,
+36914478,chainer/chainer,ml_framework,stopped,false,2022-10-17,Final merge updates the maintenance policy; wound down gradually
+34864402,apache/mxnet,ml_framework,stopped,true,2023-01-26,
+467151498,datafold/data-diff,transformation_quality,stopped,true,2024-05-17,Company announced sunset of the open-source version
+167304464,cortexlabs/cortex,mlops,stopped,false,2023-03-04,Maintenance note added in final commits; not archived
+6271421,azkaban/azkaban,orchestration,stopped,false,2023-08-29,Not archived
+287642401,whylabs/whylogs,mlops,stopped,false,2025-01-10,Not archived
+23653453,pachyderm/pachyderm,orchestration,stopped,false,2025-01-09,Not archived
+253846879,determined-ai/determined,mlops,stopped,false,2025-03-19,Not archived
+150149024,BlazingDB/blazingsql,query_processing,stopped,false,2021-09-30,Not archived
+159249114,tensorflow/addons,ml_framework,stopped,true,2024-04-15,End of life was announced before the last commit
+89266735,facebookresearch/ParlAI,ml_framework,stopped,true,2023-11-03,Ignores one 2026 housekeeping commit
+186647681,amundsen-io/amundsen,bi_catalog,stopped,true,2025-04-02,Ignores two 2026 README commits; archived afterwards
