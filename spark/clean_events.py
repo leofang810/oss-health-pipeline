@@ -1,9 +1,9 @@
-"""Clean one hour of GitHub events and save it as Parquet.
+"""Clean hourly files of GitHub events and save them as Parquet.
 
 Keeps tracked tools, flattens the core fields, removes duplicates and flags bots.
 
 Run from the project root:
-    python spark/clean_events.py data/raw/opendigger/2026-12-27-15.json.gz
+    python spark/clean_events.py data/raw/tracked/2026-12-27-*.json.gz
 
 Output: data/clean/source_hour=2026-12-27-15/event_date=2026-12-27/*.parquet
 """
@@ -130,17 +130,9 @@ def write_events(events: DataFrame, output_dir: str, source_hour: str) -> None:
     )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("input_path")
-    parser.add_argument("--output-dir", default=OUTPUT_DIR)
-    args = parser.parse_args()
-    source_hour = source_hour_from(args.input_path)
-
-    spark = build_spark()
-    spark.sparkContext.setLogLevel("ERROR")
-
-    events = spark.read.schema(EVENT_SCHEMA).json(args.input_path)
+def clean_file(spark: SparkSession, input_path: str, output_dir: str) -> None:
+    source_hour = source_hour_from(input_path)
+    events = spark.read.schema(EVENT_SCHEMA).json(input_path)
     tracked = keep_tracked_tools(flatten_events(events), read_tools(spark))
     # Cached because it is used twice, and reading the raw file again is slow.
     cleaned = flag_bots(remove_duplicates(tracked), read_bots(spark)).cache()
@@ -151,11 +143,24 @@ def main() -> None:
         F.sum(F.col("is_bot").cast("int")).alias("bots"),
     ).first()
     if summary["rows"] == 0:
-        raise RuntimeError(f"No tracked events in {args.input_path}. Nothing was written.")
+        raise RuntimeError(f"No tracked events in {input_path}. Nothing was written.")
 
-    write_events(cleaned, args.output_dir, source_hour)
-    print(f"rows: {summary['rows']} | tools: {summary['tools']} | bot events: {summary['bots']}")
+    write_events(cleaned, output_dir, source_hour)
+    cleaned.unpersist()
+    print(f"{source_hour} | rows: {summary['rows']} | tools: {summary['tools']} "
+          f"| bot events: {summary['bots']}")
 
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("input_paths", nargs="+")
+    parser.add_argument("--output-dir", default=OUTPUT_DIR)
+    args = parser.parse_args()
+
+    spark = build_spark()
+    spark.sparkContext.setLogLevel("ERROR")
+    for input_path in args.input_paths:
+        clean_file(spark, input_path, args.output_dir)
     spark.stop()
 
 
