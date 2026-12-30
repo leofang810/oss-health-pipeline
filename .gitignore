@@ -30,3 +30,7 @@ logs/
 .DS_Store
 .vscode/
 .idea/
+
+# Personal notes
+*handoff*.md
+docs/interview_notes.md
