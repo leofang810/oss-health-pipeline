@@ -56,7 +56,8 @@ latest_pull_request_change as (
 
 ),
 
--- The first comment or review by a person who isn't the author.
+-- The first comment or review by a person who isn't the author. Review comments are left
+-- out because their dates can be hours early. About 95% also come with a review event.
 first_responses as (
 
     select
@@ -67,7 +68,7 @@ first_responses as (
     inner join items
         on events.repo_id = items.repo_id
         and events.item_number = items.item_number
-    where events.event_type in ('IssueCommentEvent', 'PullRequestReviewEvent', 'PullRequestReviewCommentEvent')
+    where events.event_type in ('IssueCommentEvent', 'PullRequestReviewEvent')
         and events.action = 'created'
         and not events.is_bot
         and events.actor_id <> items.author_id

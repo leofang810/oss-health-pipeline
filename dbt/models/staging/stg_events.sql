@@ -21,6 +21,12 @@ select
     case
         when event_type = 'PullRequestEvent' and action not in ('opened', 'merged')
             then collected_at
+        -- Pushes, new branches and deleted branches really do arrive days late. Everything
+        -- else is prompt, so an old date is wrong: a comment on a discussion, for example,
+        -- carries the date the discussion started.
+        when event_type not in ('PushEvent', 'CreateEvent', 'DeleteEvent')
+            and created_at < {{ dbt.dateadd('hour', -1, 'collected_at') }}
+            then collected_at
         else created_at
     end as occurred_at,
     collected_at,

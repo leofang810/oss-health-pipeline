@@ -11,9 +11,9 @@ weeks as (
     select
         dates.week_start,
         count(distinct loaded_days.loaded_date) as days_loaded,
-        -- Pushes arrive up to two days late, so a week also needs the two days after it.
+        -- Pushes can arrive up to three days late, so a week also needs the three days after it.
         count(distinct loaded_days.loaded_date) = 7
-            and max(late_days.days_after) = 2 as is_complete
+            and max(late_days.days_after) = 3 as is_complete
     from loaded_days
     inner join {{ ref('dim_date') }} as dates on loaded_days.loaded_date = dates.date_day
     left join (
@@ -21,7 +21,7 @@ weeks as (
         from (select distinct week_start from {{ ref('dim_date') }}) as week_dates
         inner join loaded_days
             on loaded_days.loaded_date >= {{ dbt.dateadd('day', 7, 'week_dates.week_start') }}
-            and loaded_days.loaded_date < {{ dbt.dateadd('day', 9, 'week_dates.week_start') }}
+            and loaded_days.loaded_date < {{ dbt.dateadd('day', 10, 'week_dates.week_start') }}
         group by week_dates.week_start
     ) as late_days on dates.week_start = late_days.week_start
     group by dates.week_start

@@ -23,17 +23,18 @@ Tables join on GitHub's numeric IDs, never on names.
 | Event | Date to use | Why |
 |---|---|---|
 | Most events | `created_at` | The time GitHub recorded |
-| Pushes | `created_at` | Arrive up to 41 hours late, so recent days are incomplete |
+| Pushes | `created_at` | Arrive up to 56 hours late, so recent days are incomplete. The same goes for new and deleted branches |
 | Pull request closed without merging | `source_hour` | `created_at` was wrong for 96 of 128 checked. The real close time was in the file's hour for all 128 |
+| Any other event dated more than an hour before its file | `source_hour` | These events arrive promptly, so an old date is wrong. Discussion events, for example, carry the date the discussion started |
 | Other pull request changes, such as labels | `source_hour` | Assumed to have the same problem. Many have dates weeks old, but there is no second source to check them against |
 
-Checked on the files for 2026-12-27.
+The closing times were checked on the files for 2026-12-27. The delays were measured on 2026-12-21 to 2026-12-29.
 
 ## Known limits
 
 - Issues always include their opened and closed times. Most pull request events don't, so the opened time comes from an "opened" event or from any comment on that pull request.
 - A pull request that was opened before the data starts and has no comments has no known opened time. It is left out of time-to-merge, and the number left out is reported.
-- With one day loaded, 303 of 680 merged pull requests have no known opened time. That share should fall as more days are loaded. Until then, time-to-merge is unreliable.
+- For the week of 2026-12-21, 1,480 of 8,172 merged pull requests (18%) have no known opened time. With one day loaded, it was 45%, so the share falls as more days are loaded.
 - Time to first response only covers items that got a response. It says nothing about items nobody answered.
 - Some projects, including Apache Spark, merge outside GitHub's merge button, so their pull requests look closed rather than merged.
-- `metrics_weekly.is_complete` is false until all seven days of a week and the two days after it are loaded. The dashboard should only compare complete weeks.
+- `metrics_weekly.is_complete` is false until all seven days of a week and the three days after it are loaded. The dashboard should only compare complete weeks.
