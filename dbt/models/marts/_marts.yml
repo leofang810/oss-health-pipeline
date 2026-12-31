@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per day. Weeks start on Monday.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_event_type
+    description: One row per event type and action.
+    columns:
+      - name: event_type_key
+        data_tests: [unique, not_null]
+
+  - name: dim_user
+    description: One row per GitHub account.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: is_bot
+        data_tests: [not_null]
+
+  - name: dim_repository
+    description: One row per version of a repository's name (type 2).
+    columns:
+      - name: repository_key
+        data_tests: [unique, not_null]
+
+  - name: fact_events
+    description: One row per GitHub event.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: repository_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_repository'), field: repository_key}
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_id}
+      - name: event_type_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_event_type'), field: event_type_key}
+      - name: event_date
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+
+  - name: fact_items
+    description: One row per issue or pull request.
+    columns:
+      - name: item_key
+        data_tests: [unique, not_null]
+      - name: item_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [issue, pull_request]}
+
+  - name: metrics_weekly
+    description: One row per tool per week, for the dashboard.
+
+unit_tests:
+  - name: renamed_repository_gets_a_second_version
+    model: dim_repository
+    given:
+      - input: ref('tools')
+        rows:
+          - {repo_id: 10, repo_name: new/name, category: x, status: active}
+          - {repo_id: 20, repo_name: quiet/tool, category: x, status: stopped}
+      - input: ref('stg_events')
+        rows:
+          - {event_id: "1", repo_id: 10, repo_name: old/name, collected_at: "2026-12-01 00:00:00"}
+          - {event_id: "2", repo_id: 10, repo_name: old/name, collected_at: "2026-12-02 00:00:00"}
+          - {event_id: "3", repo_id: 10, repo_name: new/name, collected_at: "2026-12-03 00:00:00"}
+    expect:
+      rows:
+        - {repo_id: 10, repo_name: old/name, valid_from: "1900-01-01 00:00:00", valid_to: "2026-12-03 00:00:00", is_current: false}
+        - {repo_id: 10, repo_name: new/name, valid_from: "2026-12-03 00:00:00", valid_to: null, is_current: true}
+        - {repo_id: 20, repo_name: quiet/tool, valid_from: "1900-01-01 00:00:00", valid_to: null, is_current: true}
+
+  - name: item_times_are_worked_out_correctly
+    model: fact_items
+    given:
+      - input: ref('stg_events')
+        rows:
+          # Issue 1: opened before our data starts, closed in it. A response can't be trusted.
+          - {event_id: "1", repo_id: 10, item_number: 1, item_type: issue, event_type: IssueCommentEvent, action: created, actor_id: 6, is_bot: false, item_author_id: 5, item_created_at: "2026-12-01 00:00:00", occurred_at: "2026-12-02 00:00:00", collected_at: "2026-12-02 00:00:00"}
+          - {event_id: "2", repo_id: 10, item_number: 1, item_type: issue, event_type: IssuesEvent, action: closed, actor_id: 6, is_bot: false, item_author_id: 5, item_created_at: "2026-12-01 00:00:00", item_closed_at: "2026-12-03 00:00:00", occurred_at: "2026-12-03 00:00:00", collected_at: "2026-12-03 00:00:00"}
+          # Pull request 2: a bot and the author comment first. Only the review counts.
+          - {event_id: "3", repo_id: 10, item_number: 2, item_type: pull_request, event_type: PullRequestEvent, action: opened, actor_id: 5, is_bot: false, occurred_at: "2026-12-02 00:00:00", collected_at: "2026-12-02 00:00:00"}
+          - {event_id: "4", repo_id: 10, item_number: 2, item_type: pull_request, event_type: PullRequestReviewEvent, action: created, actor_id: 9, is_bot: true, occurred_at: "2026-12-02 01:00:00", collected_at: "2026-12-02 01:00:00"}
+          - {event_id: "5", repo_id: 10, item_number: 2, item_type: pull_request, event_type: PullRequestReviewCommentEvent, action: created, actor_id: 5, is_bot: false, occurred_at: "2026-12-02 02:00:00", collected_at: "2026-12-02 02:00:00"}
+          - {event_id: "6", repo_id: 10, item_number: 2, item_type: pull_request, event_type: PullRequestReviewEvent, action: created, actor_id: 6, is_bot: false, occurred_at: "2026-12-02 03:00:00", collected_at: "2026-12-02 03:00:00"}
+          - {event_id: "7", repo_id: 10, item_number: 2, item_type: pull_request, event_type: PullRequestEvent, action: merged, actor_id: 6, is_bot: false, occurred_at: "2026-12-02 04:30:00", collected_at: "2026-12-02 04:00:00"}
+          # Pull request 3: closed, then reopened, so it is not closed.
+          - {event_id: "8", repo_id: 10, item_number: 3, item_type: pull_request, event_type: PullRequestEvent, action: closed, actor_id: 5, is_bot: false, occurred_at: "2026-12-02 00:00:00", collected_at: "2026-12-02 00:00:00"}
+          - {event_id: "9", repo_id: 10, item_number: 3, item_type: pull_request, event_type: PullRequestEvent, action: reopened, actor_id: 5, is_bot: false, occurred_at: "2026-12-02 01:00:00", collected_at: "2026-12-02 01:00:00"}
+    expect:
+      rows:
+        - {item_number: 1, opened_in_data: false, first_response_at: null, merged_at: null, closed_at: "2026-12-03 00:00:00", hours_to_first_response: null, hours_to_close: 48}
+        - {item_number: 2, opened_in_data: true, first_response_at: "2026-12-02 03:00:00", merged_at: "2026-12-02 04:30:00", closed_at: "2026-12-02 04:30:00", hours_to_first_response: 3, hours_to_close: 4.5}
+        - {item_number: 3, opened_in_data: false, first_response_at: null, merged_at: null, closed_at: null, hours_to_first_response: null, hours_to_close: null}

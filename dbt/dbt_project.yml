@@ -1,0 +1,24 @@
+name: oss_health
+version: "1.0.0"
+profile: oss_health
+
+# The tool list is shared with the Python code, so there is only one copy to maintain.
+seed-paths: ["../config"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  oss_health:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  oss_health:
+    bots:
+      +enabled: false   # only used by the Spark job
+    tools:
+      +column_types:
+        repo_id: bigint

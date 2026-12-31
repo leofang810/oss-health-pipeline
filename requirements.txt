@@ -3,3 +3,5 @@ pytest
 pyspark>=4.1,<5
 boto3
 python-dotenv
+dbt-core>=1.10,<2
+dbt-duckdb>=1.10,<2

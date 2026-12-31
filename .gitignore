@@ -34,3 +34,7 @@ logs/
 # Personal notes
 *handoff*.md
 docs/interview_notes.md
+
+# This dbt profile has no secrets, only environment variable names
+!dbt/profiles.yml
+dbt/.user.yml
