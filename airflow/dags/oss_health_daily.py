@@ -14,8 +14,9 @@ PYTHON = "/home/airflow/pipeline/bin/python"
 DBT = "/home/airflow/pipeline/bin/dbt"
 
 # History starts here. With catchup on, Airflow loads every missing day since this date,
-# so an earlier date means a longer backfill. The source starts on 2026-09-06.
-FIRST_DAY = pendulum.datetime(2026, 11, 2, 3, tz="UTC")
+# so an earlier date means a longer backfill. Don't go back before 2026-12-03: the source
+# was missing about half its events from 2026-11-03 to 2026-12-02 (see docs/data_model.md).
+FIRST_DAY = pendulum.datetime(2026, 12, 7, 3, tz="UTC")
 
 with DAG(
     dag_id="oss_health_daily",

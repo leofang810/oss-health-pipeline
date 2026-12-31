@@ -29,9 +29,10 @@ DOWNLOAD_DIR = Path("data/downloads")
 OUTPUT_DIR = Path("data/raw/tracked")
 
 ATTEMPTS = 4
-# Hours on 2026-12-27 ranged from 738,857 to 842,467 events. A broken GH Archive hour
-# had 3,295. The floor is about half the quietest hour, to allow for slower days.
-MIN_EVENTS = 400_000
+# Judging by file sizes, the quietest hour of 2026-12-03 to 2026-12-30 had about 557,000
+# events. Incomplete hours in November had roughly 250,000 to 430,000, and a broken GH
+# Archive hour had 3,295.
+MIN_EVENTS = 500_000
 REQUIRED_TYPES = {"PushEvent", "PullRequestEvent", "IssuesEvent", "WatchEvent"}
 
 
