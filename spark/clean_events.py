@@ -38,6 +38,23 @@ EVENT_SCHEMA = StructType([
     ])),
     StructField("payload", StructType([
         StructField("action", StringType()),
+        StructField("number", LongType()),
+        StructField("pull_request", StructType([
+            StructField("number", LongType()),
+        ])),
+        # Comments on pull requests also arrive as "issue", with pull_request filled in.
+        StructField("issue", StructType([
+            StructField("number", LongType()),
+            StructField("created_at", StringType()),
+            StructField("closed_at", StringType()),
+            StructField("user", StructType([StructField("id", LongType())])),
+            StructField("pull_request", StructType([
+                StructField("merged_at", StringType()),
+            ])),
+        ])),
+        StructField("review", StructType([
+            StructField("state", StringType()),
+        ])),
     ])),
 ])
 
@@ -71,9 +88,17 @@ def source_hour_from(input_path: str) -> str:
 
 
 def flatten_events(events: DataFrame) -> DataFrame:
-    """One row per event, with these columns:
-    event_id, event_type, action, actor_id, actor_login, repo_id, repo_name, created_at
+    """One row per event. The item_* columns describe the issue or pull request it is about.
+
+    GitHub sends full details for issues, but only the number for most pull request
+    events, so item_created_at and the columns after it are often null for those.
     """
+    item_number = F.coalesce(
+        F.col("payload.number"),
+        F.col("payload.issue.number"),
+        F.col("payload.pull_request.number"),
+    )
+    is_issue = F.col("payload.issue").isNotNull() & F.col("payload.issue.pull_request").isNull()
     return events.select(
         F.col("id").alias("event_id"),
         F.col("type").alias("event_type"),
@@ -83,6 +108,15 @@ def flatten_events(events: DataFrame) -> DataFrame:
         F.col("repo.id").alias("repo_id"),
         F.col("repo.name").alias("repo_name"),
         F.to_timestamp("created_at").alias("created_at"),
+        item_number.alias("item_number"),
+        F.when(is_issue, "issue")
+        .when(item_number.isNotNull(), "pull_request")
+        .alias("item_type"),
+        F.col("payload.issue.user.id").alias("item_author_id"),
+        F.to_timestamp("payload.issue.created_at").alias("item_created_at"),
+        F.to_timestamp("payload.issue.closed_at").alias("item_closed_at"),
+        F.to_timestamp("payload.issue.pull_request.merged_at").alias("item_merged_at"),
+        F.col("payload.review.state").alias("review_state"),
     )
 
 

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 import clean_events as ce
@@ -61,6 +63,39 @@ def test_rerun_replaces_only_its_own_hour(spark, tmp_path):
     assert sorted(row.event_id for row in saved) == ["1", "2"]
     # A late event is filed under the UTC day it happened, not the day it arrived.
     assert {str(row.event_date) for row in saved} == {"2026-12-26"}
+
+
+def test_item_columns_tell_issues_and_pull_requests_apart(spark, tmp_path):
+    base = {"created_at": "2026-12-27T15:00:00Z", "actor": {"id": 1, "login": "ana"},
+            "repo": {"id": 10, "name": "a/b"}}
+    issue = {"number": 7, "created_at": "2026-10-01T00:00:00Z",
+             "closed_at": "2026-12-27T15:00:00Z", "user": {"id": 5}}
+    pr_as_issue = {**issue, "number": 8, "pull_request": {"merged_at": None}}
+    payloads = {
+        "IssuesEvent": {"action": "closed", "issue": issue},
+        "IssueCommentEvent": {"action": "created", "issue": pr_as_issue},
+        "PullRequestEvent": {"action": "merged", "number": 9, "pull_request": {"number": 9}},
+        "PullRequestReviewEvent": {"action": "created", "pull_request": {"number": 9},
+                                   "review": {"state": "approved"}},
+        "PushEvent": {"ref": "refs/heads/main"},
+    }
+    path = tmp_path / "events.json"
+    path.write_text("\n".join(
+        json.dumps({**base, "id": kind, "type": kind, "payload": payload})
+        for kind, payload in payloads.items()))
+
+    events = spark.read.schema(ce.EVENT_SCHEMA).json(str(path))
+    rows = {row.event_type: row for row in ce.flatten_events(events).collect()}
+    assert {kind: (row.item_type, row.item_number) for kind, row in rows.items()} == {
+        "IssuesEvent": ("issue", 7),
+        "IssueCommentEvent": ("pull_request", 8),
+        "PullRequestEvent": ("pull_request", 9),
+        "PullRequestReviewEvent": ("pull_request", 9),
+        "PushEvent": (None, None),
+    }
+    assert rows["IssuesEvent"].item_author_id == 5
+    assert str(rows["IssuesEvent"].item_created_at.date()) in {"2026-09-30", "2026-10-01"}
+    assert rows["PullRequestReviewEvent"].review_state == "approved"
 
 
 def test_source_hour_comes_from_the_filename():
