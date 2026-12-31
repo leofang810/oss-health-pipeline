@@ -1,0 +1,52 @@
+# Airflow on a laptop. Start it with: bash airflow/start.sh
+name: oss-health
+
+services:
+  postgres:   # Airflow's own records: runs, retries, schedules
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow   # reachable only from the other container
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  airflow:
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+    command: standalone   # scheduler and website in one container
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"   # only this laptop can open the website
+    env_file: ../.env
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # no login needed on localhost
+      # Keys are mounted read-only, one file each
+      AWS_SHARED_CREDENTIALS_FILE: /run/keys/aws_credentials
+      SNOWFLAKE_PRIVATE_KEY_PATH: /run/keys/snowflake_key.p8
+      # Keep build files out of the project folder
+      DBT_TARGET_PATH: /tmp/dbt_target
+      DBT_LOG_PATH: /tmp/dbt_logs
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ..:/opt/project
+      - airflow-logs:/opt/airflow/logs
+      - ${HOME}/.oss-health/aws_credentials:/run/keys/aws_credentials:ro
+      - ${HOME}/.snowflake/oss_health_key.p8:/run/keys/snowflake_key.p8:ro
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  airflow-logs:

@@ -1,0 +1,4 @@
+# Only the requirements file goes into the image. The project folder is mounted instead,
+# so data and settings never end up inside it.
+*
+!requirements.txt
