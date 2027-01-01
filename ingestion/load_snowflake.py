@@ -73,6 +73,18 @@ def load_day(connection, day: date) -> None:
     print(f"{day}: {expected[0]:,} events in Snowflake")
 
 
+def connect():
+    """Sign in as the pipeline's service user, with its key file."""
+    return snowflake.connector.connect(
+        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        user=os.environ["SNOWFLAKE_USER"],
+        private_key_file=os.environ["SNOWFLAKE_PRIVATE_KEY_PATH"],
+        role="oss_health_role",
+        warehouse="oss_health_wh",
+        database="oss_health",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("first_day", type=date.fromisoformat, help="UTC date, YYYY-MM-DD")
@@ -83,14 +95,7 @@ def main() -> int:
         parser.error("last_day is before first_day")
 
     load_dotenv()
-    connection = snowflake.connector.connect(
-        account=os.environ["SNOWFLAKE_ACCOUNT"],
-        user=os.environ["SNOWFLAKE_USER"],
-        private_key_file=os.environ["SNOWFLAKE_PRIVATE_KEY_PATH"],
-        role="oss_health_role",
-        warehouse="oss_health_wh",
-        database="oss_health",
-    )
+    connection = connect()
     try:
         day = args.first_day
         while day <= last_day:

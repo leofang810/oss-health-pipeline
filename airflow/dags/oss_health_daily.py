@@ -1,4 +1,4 @@
-"""Runs the whole pipeline for one UTC day: download, clean, store, load, model.
+"""Runs the whole pipeline for one UTC day: download, clean, store, load, model, export.
 
 Every step can be rerun safely, so a failed or repeated day never duplicates data.
 """
@@ -58,4 +58,9 @@ with DAG(
         bash_command=f"cd {PROJECT}/dbt && {DBT} build --profiles-dir . --target snowflake",
     )
 
-    ingest >> clean >> upload_to_s3 >> load_to_snowflake >> build_models
+    export_dashboard = BashOperator(
+        task_id="export_dashboard",
+        bash_command=f"cd {PROJECT} && {PYTHON} dashboard/export_data.py",
+    )
+
+    ingest >> clean >> upload_to_s3 >> load_to_snowflake >> build_models >> export_dashboard

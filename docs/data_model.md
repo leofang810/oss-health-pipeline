@@ -15,6 +15,7 @@ Built with dbt from the cleaned Parquet files.
 | `dim_event_type` | one event type and action | Readable labels, such as "Pull request merged" |
 | `dim_date` | one day | Week and month for grouping |
 | `metrics_weekly` | one tool in one week | Feeds the dashboard |
+| `metrics_daily` | one tool on one day | Feeds the dashboard's daily charts |
 
 Tables join on GitHub's numeric IDs, never on names.
 
@@ -34,6 +35,7 @@ The closing times were checked on the files for 2026-12-27. The delays were meas
 
 - **History starts on 2026-12-07.** The source, OpenDigger, was missing about half its events from 2026-11-03 to 2026-12-02. Its files stayed near 270 MB at every hour and on every day of the week, then jumped to 410-700 MB. Comparing weeks across that jump would show growth that didn't happen.
 
+- **About 8% of pull requests are missing.** Ten spot checks of weekly pull request counts (Airflow, DuckDB, Milvus, Trino and LangChain, 2026-12-07 to 2026-12-27) found 1,863 of the 2,020 that GitHub's own search reports, or 92%. They ranged from 88% to 98%. Airflow stayed at 93-94% for three weeks, so trends within a tool are more reliable than exact counts.
 - Issues always include their opened and closed times. Most pull request events don't, so the opened time comes from an "opened" event or from any comment on that pull request.
 - A pull request that was opened before the data starts and has no comments has no known opened time. It is left out of time-to-merge, and the number left out is reported.
 - For the week of 2026-12-21, 1,480 of 8,172 merged pull requests (18%) have no known opened time. With one day loaded, it was 45%, so the share falls as more days are loaded.

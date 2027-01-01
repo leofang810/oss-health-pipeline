@@ -62,6 +62,9 @@ models:
   - name: metrics_weekly
     description: One row per tool per week, for the dashboard.
 
+  - name: metrics_daily
+    description: One row per tool per day, for the dashboard.
+
 unit_tests:
   - name: renamed_repository_gets_a_second_version
     model: dim_repository

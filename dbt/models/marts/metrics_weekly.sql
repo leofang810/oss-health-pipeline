@@ -110,6 +110,7 @@ items_opened as (
         dates.week_start,
         sum(case when items.item_type = 'issue' then 1 else 0 end) as issues_opened,
         sum(case when items.item_type = 'pull_request' then 1 else 0 end) as pull_requests_opened,
+        count(items.hours_to_first_response) as items_with_response,
         median(items.hours_to_first_response) as median_hours_to_first_response
     from {{ ref('fact_items') }} as items
     inner join {{ ref('dim_date') }} as dates on cast(items.opened_at as date) = dates.date_day
@@ -145,6 +146,7 @@ select
     contributor_summary.top_two_share,
     coalesce(items_opened.issues_opened, 0) as issues_opened,
     coalesce(items_opened.pull_requests_opened, 0) as pull_requests_opened,
+    coalesce(items_opened.items_with_response, 0) as items_with_response,
     items_opened.median_hours_to_first_response,
     coalesce(items_closed.issues_closed, 0) as issues_closed,
     items_closed.median_hours_to_close_issue,
