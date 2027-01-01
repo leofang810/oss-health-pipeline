@@ -105,11 +105,11 @@ def need_complete_week() -> bool:
 # ---------- pages ----------
 
 COMPARE_METRICS = {
-    "Active contributors": ("active_contributors", "People who pushed code, opened a pull request or reviewed one. Bots are left out."),
+    "Active contributors": ("active_contributors", "Accounts that pushed code, opened a pull request or reviewed one. Known bots are left out."),
     "Merged pull requests": ("pull_requests_merged", "Projects that merge outside GitHub, such as Apache Spark, show 0 here."),
-    "Pushes": ("pushes", "Pushes by people. One push can contain many commits. Projects differ in how they push, so compare a tool with itself first."),
+    "Pushes": ("pushes", "Pushes, without known bots. One push can contain many commits. Projects differ in how they push, so compare a tool with itself first."),
     "New stars": ("new_stars", "A sign of interest, not of maintenance."),
-    "All activity by people": ("human_events", "Every public event that wasn't made by a bot."),
+    "All activity without bots": ("human_events", "Every public event that wasn't made by a known bot."),
 }
 
 
@@ -157,7 +157,7 @@ def compare_page() -> None:
                 "active_contributors": "Contributors", "pull_requests_merged": "Merged PRs",
                 "pushes": "Pushes", "new_stars": "New stars", "human_events": "All activity"}.items()},
             "top_two_share": st.column_config.NumberColumn("Top two's share", format="percent",
-                help="Share of pushes, opened pull requests and reviews made by the two most active people."),
+                help="Share of pushes, opened pull requests and reviews made by the two most active accounts."),
         },
     )
 
@@ -185,20 +185,21 @@ def detail_page() -> None:
         delta = None if before is None else f"{int(row[column] - before[column]):+,} from week before"
         tile.metric(label, f"{int(row[column]):,}", delta, delta_color="off")
 
-    st.subheader("Does the work depend on one or two people?")
+    st.subheader("Does the work depend on one or two accounts?")
     if row["contributions"] < MIN_ITEMS:
-        st.write("There was too little activity by people this week to say.")
+        st.write("There was too little activity this week to say.")
     else:
         st.write(
-            f"The two most active people made **{row['top_two_share']:.0%}** of the "
+            f"The two most active accounts made **{row['top_two_share']:.0%}** of the "
             f"{int(row['contributions']):,} pushes, opened pull requests and reviews, "
-            f"out of {int(row['active_contributors']):,} people."
+            f"out of {int(row['active_contributors']):,} accounts."
         )
+        st.caption("An account isn't always one person's own work. Some people run AI agents through their personal accounts, and GitHub doesn't label that activity as a bot.")
 
     st.subheader("Daily activity")
     data = daily[daily["repo_name"] == tool].copy()
     data["day_status"] = data["is_complete"].map({True: "Complete", False: "Still arriving"})
-    for column, label in [("active_contributors", "Active contributors"), ("pushes", "Pushes by people"), ("new_stars", "New stars")]:
+    for column, label in [("active_contributors", "Active contributors"), ("pushes", "Pushes, without known bots"), ("new_stars", "New stars")]:
         st.markdown(f"**{label}**")
         st.altair_chart(daily_bars(data, column, label), width="stretch")
     st.caption("Faded bars are recent days. GitHub sends pushes up to three days late, so those numbers will still rise. Days are in UTC.")
@@ -206,7 +207,7 @@ def detail_page() -> None:
 
 SPEED_METRICS = {
     "Time to first response": ("median_hours_to_first_response", "items_with_response", "answered",
-        "From opening an issue or pull request to the first comment or review by another person. Bots are left out. Items nobody has answered yet aren't counted, so see the table for how many were answered."),
+        "From opening an issue or pull request to the first comment or review by another account. Known bots are left out. Items nobody has answered yet aren't counted, so see the table for how many were answered."),
     "Time to merge a pull request": ("median_hours_to_merge", "merges_with_known_time", "merged",
         "From opening a pull request to merging it. Pull requests with an unknown opening time are left out."),
     "Time to close an issue": ("median_hours_to_close_issue", "issues_closed", "closed",
@@ -270,7 +271,7 @@ def speed_page() -> None:
                 "Merge": table["median_hours_to_merge"].map(duration),
                 "Close issue": table["median_hours_to_close_issue"].map(duration),
                 "Opened": table["items_opened"],
-                "Answered by a person": table["items_with_response"],
+                "Answered, not by a bot": table["items_with_response"],
                 "Merged": table["pull_requests_merged"],
                 "Issues closed": table["issues_closed"],
             }),
@@ -320,7 +321,8 @@ using public GitHub activity for {weekly['repo_id'].nunique()} data and AI tools
 - **History starts on {first:%B} {first.day}, {first.year}.** The source was missing events before December 3, 2026, so earlier weeks were left out.
 - **Low activity isn't always bad.** A stable, finished tool can be quiet.
 - **Holidays lower activity.** Late December isn't a normal period, so be careful when comparing it with other weeks.
-- **Bots are left out** of contributor, push and response measures. Some automated accounts look like people and can't be detected.
+- **Known bots are left out** of contributor, push and response measures, but some automation still gets through. A few personal
+  accounts are active at all 24 hours of the day, probably because their owners run AI agents through them.
 - **Only public activity counts.** Work done elsewhere, such as on mailing lists or in private repositories, isn't included.
 
 **Source:** GitHub's public events, collected by [OpenDigger](https://github.com/X-lab2017/open-digger). It doesn't catch everything. In ten

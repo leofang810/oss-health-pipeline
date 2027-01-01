@@ -33,6 +33,7 @@ The closing times were checked on the files for 2026-12-27. The delays were meas
 
 ## Known limits
 
+- **An account isn't always a person.** Known bots are flagged, but some people run AI agents through their personal accounts. From 2026-12-07 to 2026-12-27, several of the most active accounts had contributions at all 24 hours of the day, some with more than 200 in one day. Contributor and concentration measures therefore describe accounts, not people.
 - **History starts on 2026-12-07.** The source, OpenDigger, was missing about half its events from 2026-11-03 to 2026-12-02. Its files stayed near 270 MB at every hour and on every day of the week, then jumped to 410-700 MB. Comparing weeks across that jump would show growth that didn't happen.
 
 - **About 8% of pull requests are missing.** Ten spot checks of weekly pull request counts (Airflow, DuckDB, Milvus, Trino and LangChain, 2026-12-07 to 2026-12-27) found 1,863 of the 2,020 that GitHub's own search reports, or 92%. They ranged from 88% to 98%. Airflow stayed at 93-94% for three weeks, so trends within a tool are more reliable than exact counts.
