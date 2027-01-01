@@ -59,10 +59,6 @@ Most of the hard problems were in the data, not the tools.
 
 There's no single health score, because the right weighting depends on what you need from a tool.
 
-## Is it over-engineered?
-
-Yes, on purpose. After filtering, a day is about 40,000 events, which DuckDB and a simple scheduled job could handle. I used Spark, Snowflake and Airflow to learn the pattern companies use for larger data. Cloud costs so far have been covered by free credits.
-
 ## Run it yourself
 
 The dashboard needs only Python 3.12:
